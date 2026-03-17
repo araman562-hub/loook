@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>نظام الزكاة | الجوال</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Tajawal', sans-serif;
+        }
+        @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;600;700;800;900&display=swap');
+
+        body {
+            background: linear-gradient(145deg, #0f2e31 0%, #1a4a4f 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            padding: 10px 0 30px;
+        }
+
+        /* الحاوية الرئيسية للجوال */
+        .mobile-wrap {
+            max-width: 420px;
+            width: 100%;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            padding: 0 12px;
+        }
+
+        /* البطاقة الأساسية */
+        .card {
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(12px);
+            border-radius: 30px;
+            padding: 22px 18px;
+            box-shadow: 0 25px 40px rgba(0, 0, 0, 0.25);
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+
+        /* شاشة الدخول */
+        .login-header {
+            text-align: center;
+        }
+        .login-header h1 {
+            color: #1e3c3f;
+            font-size: 36px;
+            font-weight: 900;
+            letter-spacing: -0.5px;
+        }
+        .login-header .sub {
+            color: #4f7a7f;
+            font-weight: 700;
+            margin-bottom: 30px;
+            position: relative;
+        }
+        .login-header .sub::after {
+            content: '';
+            width: 60px;
+            height: 3px;
+            background: linear-gradient(90deg, #1e3c3f, #c9a959);
+            display: block;
+            margin: 10px auto 0;
+            border-radius: 3px;
+        }
+
+        .user-type {
+            display: flex;
+            gap: 15px;
+            margin: 30px 0 25px;
+        }
+        .type-option {
+            flex: 1;
+            background: white;
+            border: 2px solid #d0e3e7;
+            border-radius: 28px;
+            padding: 22px 8px;
+            text-align: center;
+            transition: 0.3s;
+            font-weight: 700;
+        }
+        .type-option.selected {
+            border-color: #1e3c3f;
+            background: #f4fafb;
+            box-shadow: 0 8px 20px rgba(30,60,63,0.2);
+        }
+        .type-option i {
+            font-size: 40px;
+            color: #1e3c3f;
+            margin-bottom: 10px;
+        }
+
+        .input-field {
+            background: #fafdff;
+            border: 2px solid #e0e7e9;
+            border-radius: 22px;
+            padding: 6px 18px;
+            margin-bottom: 20px;
+        }
+        .input-field label {
+            font-size: 12px;
+            font-weight: 700;
+            color: #2d4f53;
+            display: block;
+            margin-top: 6px;
+        }
+        .input-field input {
+            width: 100%;
+            border: none;
+            background: transparent;
+            font-size: 16px;
+            padding: 8px 0;
+            font-weight: 500;
+            outline: none;
+        }
+
+        .btn-primary {
+            width: 100%;
+            background: linear-gradient(135deg, #1e3c3f, #235257, #1e3c3f);
+            background-size: 200% 200%;
+            border: none;
+            color: white;
+            font-size: 20px;
+            font-weight: 800;
+            padding: 18px;
+            border-radius: 26px;
+            box-shadow: 0 15px 30px rgba(30,60,63,0.5);
+            margin-top: 15px;
+        }
+        .btn-primary:active { transform: scale(0.97); background-position: right center; }
+
+        /* ======= شاشة المدير / المساهم (موحدة) ======= */
+        .screen { display: none; }
+        .screen.active { display: block; }
+
+        /* الهيدر المتحرك */
+        .header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .header-row h2 {
+            font-size: 24px;
+            font-weight: 900;
+            background: linear-gradient(135deg, #1e3c3f, #2f656a);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .date-badge {
+            background: #eef7f9;
+            padding: 8px 20px;
+            border-radius: 40px;
+            font-size: 13px;
+            font-weight: 700;
+            color: #1e3c3f;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        /* شبكة الإحصائيات */
+        .stats-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+        .stats-row {
+            display: flex;
+            gap: 12px;
+        }
+        .stat-card {
+            flex: 1;
+            background: white;
+            border-radius: 24px;
+            padding: 16px 10px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border: 1px solid rgba(30,60,63,0.1);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.03);
+        }
+        .stat-card i {
+            font-size: 32px;
+            background: #e8f3f5;
+            padding: 12px;
+            border-radius: 20px;
+            color: #1e3c3f;
+        }
+        .stat-card .info h3 {
+            font-size: 26px;
+            font-weight: 900;
+            color: #1e3c3f;
+            line-height: 1.1;
+        }
+        .stat-card .info p {
+            font-size: 12px;
+            color: #5f8388;
+            font-weight: 700;
+        }
+
+        /* شريط التنقل السفلي */
+        .bottom-nav {
+            background: white;
+            border-radius: 50px;
+            padding: 10px 12px;
+            display: flex;
+            justify-content: space-around;
+            margin-top: 25px;
+            box-shadow: 0 -5px 25px rgba(0,0,0,0.1);
+            border: 1px solid #e0f0f3;
+        }
+        .nav-btn {
+            text-align: center;
+            color: #8aa9ae;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 6px 0;
+            flex: 1;
+            border-radius: 30px;
+            transition: 0.2s;
+        }
+        .nav-btn i {
+            display: block;
+            font-size: 22px;
+            margin-bottom: 3px;
+        }
+        .nav-btn.active {
+            background: #1e3c3f;
+            color: white;
+        }
+
+        /* قائمة سريعة (3 أيقونات) */
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+        .quick-btn {
+            background: #f0f8fa;
+            border-radius: 22px;
+            padding: 14px 5px;
+            text-align: center;
+            font-weight: 700;
+            font-size: 13px;
+            color: #1e3c3f;
+            border: 1px solid #c9dfe3;
+        }
+        .quick-btn i {
+            display: block;
+            font-size: 24px;
+            color: #c9a959;
+            margin-bottom: 6px;
+        }
+        .quick-btn:active { background: #1e3c3f; color: white; }
+        .quick-btn:active i { color: white; }
+
+        /* عناوين المقاطع */
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 20px 0 12px;
+        }
+        .section-header h3 {
+            font-size: 20px;
+            font-weight: 800;
+            color: #1e3c3f;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .section-header i { color: #c9a959; }
+        .link-more {
+            background: rgba(201,169,89,0.2);
+            padding: 6px 14px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 700;
+            color: #1e3c3f;
+        }
+
+        /* قائمة العائلات */
+        .family-item {
+            background: white;
+            border-radius: 22px;
+            padding: 16px;
+            border: 1px solid #e0f0f3;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+        }
+        .family-info h4 {
+            font-size: 16px;
+            font-weight: 800;
+            color: #1e3c3f;
+        }
+        .family-meta {
+            display: flex;
+            gap: 12px;
+            font-size: 12px;
+            color: #6f9aa0;
+            font-weight: 600;
+            margin-top: 4px;
+        }
+        .need-badge {
+            background: #1e3c3f;
+            color: white;
+            padding: 4px 16px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 800;
+        }
+        .need-badge.shadeed { background: #c44545; }
+        .need-badge.mutawassit { background: #ef6c00; }
+        .need-badge.baseet { background: #1976d2; }
+
+        /* جدول مبسط (للمدراء / المساهمين) */
+        .compact-table {
+            background: white;
+            border-radius: 24px;
+            overflow: hidden;
+        }
+        .table-row {
+            display: flex;
+            padding: 14px 16px;
+            border-bottom: 1px solid #eef7f9;
+            font-size: 14px;
+            align-items: center;
+        }
+        .table-row.header-row {
+            background: #f0f8fa;
+            font-weight: 800;
+            color: #1e3c3f;
+        }
+        .col-name { flex: 2; }
+        .col-city { flex: 1.2; }
+        .col-status { flex: 1; }
+        .col-action { flex: 0.8; text-align: left; }
+
+        .status-badge {
+            background: #1e3c3f;
+            color: white;
+            padding: 4px 10px;
+            border-radius: 30px;
+            font-size: 11px;
+            font-weight: 700;
+            display: inline-block;
+        }
+        .status-badge.active { background: #1e7e34; }
+        .status-badge.inactive { background: #b33c3c; }
+
+        /* نموذج إضافة عائلة */
+        .form-compact {
+            background: white;
+            border-radius: 30px;
+            padding: 22px;
+        }
+        .form-group {
+            margin-bottom: 18px;
+        }
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 700;
+            color: #1e3c3f;
+            margin-bottom: 6px;
+            margin-right: 10px;
+        }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 16px 18px;
+            border: 2px solid #d0e3e7;
+            border-radius: 22px;
+            font-size: 15px;
+            background: #fafdff;
+        }
+        .form-group input:focus { border-color: #c9a959; outline: none; }
+
+        /* ملاحظة الخصوصية */
+        .privacy-chip {
+            background: #e8f4fd;
+            border-right: 4px solid #c9a959;
+            padding: 14px 18px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 13px;
+            color: #1e3c3f;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            margin: 20px 0;
+        }
+
+        /* أزرار صغيرة */
+        .icon-btn {
+            background: transparent;
+            border: none;
+            font-size: 18px;
+            color: #8aa9ae;
+            margin: 0 4px;
+        }
+        .icon-btn:active { color: #1e3c3f; transform: scale(1.2); }
+
+        /* تقارير مصغرة */
+        .report-mini {
+            background: #f8fbfc;
+            border-radius: 22px;
+            padding: 18px;
+            margin-bottom: 15px;
+        }
+        .report-stats {
+            display: grid;
+            grid-template-columns: repeat(3,1fr);
+            gap: 8px;
+            margin-top: 12px;
+        }
+        .report-stat {
+            background: white;
+            padding: 12px;
+            border-radius: 18px;
+            text-align: center;
+        }
+        .report-stat .num { font-size: 24px; font-weight: 900; color: #1e3c3f; }
+    </style>
+</head>
+<body>
+<div class="mobile-wrap" id="appMobile">
+
+    <!-- ========== شاشة تسجيل الدخول ========== -->
+    <div id="loginScreen" class="screen active">
+        <div class="card login-header">
+            <h1>نظام الزكاة</h1>
+            <p class="sub">ليبيا — صندوق الزكاة</p>
+
+            <div class="user-type">
+                <div class="type-option selected" id="optAdmin" onclick="selectUserType('admin')">
+                    <i class="fas fa-user-tie"></i>
+                    <span>مدير</span>
+                </div>
+                <div class="type-option" id="optContributor" onclick="selectUserType('contributor')">
+                    <i class="fas fa-hand-holding-heart"></i>
+                    <span>مساهم</span>
+                </div>
+            </div>
+
+            <div class="input-field">
+                <label>اسم المستخدم</label>
+                <input type="text" id="loginUsername" value="منير">
+            </div>
+            <div class="input-field">
+                <label>كلمة المرور</label>
+                <input type="password" id="loginPassword" value="admin123">
+            </div>
+            <button class="btn-primary" onclick="login()">دخول</button>
+            <p style="margin-top: 20px; font-size: 12px; color: #7a9a9e;">مدير: منير/admin123 • مساهم: محمد/libya123</p>
+        </div>
+    </div>
+
+    <!-- ========== شاشة المدير (شاملة كل المزايا) ========== -->
+    <div id="adminScreen" class="screen">
+        <!-- هذه الشاشة يتم تحديث محتواها بالكامل ديناميكياً -->
+    </div>
+
+    <!-- ========== شاشة المساهم (شاملة) ========== -->
+    <div id="contributorScreen" class="screen">
+        <!-- يتم تحديثها ديناميكياً -->
+    </div>
+
+</div>
+
+<script>
+    // ======================= قاعدة البيانات الكاملة =======================
+    let admins = [
+        { id: 1, name: 'منير بن محمد', username: 'منير', password: 'admin123', email: 'moneer@zakah.ly', role: 'مدير عام', active: true, createdAt: '2025-01-01' },
+        { id: 2, name: 'سالم عبدالله', username: 'سالم', password: 'admin456', email: 'salem@zakah.ly', role: 'مدير فرع', active: true, createdAt: '2025-03-15' },
+        { id: 3, name: 'مصطفى عمر', username: 'مصطفى', password: 'admin789', email: 'mustafa@zakah.ly', role: 'مدير مساعد', active: false, createdAt: '2026-01-10' }
+    ];
+
+    let contributors = [
+        { id: 1, name: 'محمد سالم', username: 'محمد', password: 'libya123', email: 'mohamed@example.com', city: 'طرابلس', active: true, familiesCount: 4, adminId: 1, createdAt: '2025-02-10' },
+        { id: 2, name: 'أحمد عبدالسلام', username: 'احمد', password: 'libya123', email: 'ahmed@example.com', city: 'بنغازي', active: true, familiesCount: 3, adminId: 2, createdAt: '2025-05-20' },
+        { id: 3, name: 'خالد الصديق', username: 'خالد', password: 'libya123', email: 'khaled@example.com', city: 'مصراتة', active: true, familiesCount: 2, adminId: 1, createdAt: '2026-02-05' },
+        { id: 4, name: 'علي عمران', username: 'علي', password: 'libya123', email: 'ali@example.com', city: 'الزاوية', active: true, familiesCount: 1, adminId: 3, createdAt: '2026-03-01' },
+        { id: 5, name: 'حسن المبروك', username: 'حسن', password: 'libya123', email: 'hassan@example.com', city: 'طرابلس', active: false, familiesCount: 2, adminId: 2, createdAt: '2025-08-12' },
+        { id: 6, name: 'عبدالرحمن التومي', username: 'عبدالرحمن', password: 'libya123', email: 'abdalrahman@example.com', city: 'بنغازي', active: true, familiesCount: 3, adminId: 1, createdAt: '2026-01-22' }
+    ];
+
+    let families = [
+        { id: 1, headName: 'عبدالله محمد', idNumber: '1122334455', familyCount: 7, phone: '0912345678', address: 'طرابلس - سوق الجمعة', income: '800', needLevel: 'شديده', notes: 'أرملة تعول 5 أطفال', addedBy: 1, addedByName: 'محمد سالم', city: 'طرابلس', date: '2025-11-15' },
+        { id: 2, headName: 'فاطمة عمر', idNumber: '2233445566', familyCount: 4, phone: '0923456789', address: 'بنغازي - الليثي', income: '600', needLevel: 'شديده', notes: 'مطلقة ليس لها دخل', addedBy: 2, addedByName: 'أحمد عبدالسلام', city: 'بنغازي', date: '2025-12-20' },
+        { id: 3, headName: 'خديجة سالم', idNumber: '3344556677', familyCount: 5, phone: '0934567890', address: 'مصراتة - طريق الساحل', income: '700', needLevel: 'متوسطه', notes: 'رب أسرة عاجز', addedBy: 1, addedByName: 'محمد سالم', city: 'مصراتة', date: '2026-01-05' },
+        { id: 4, headName: 'علي صالح', idNumber: '4455667788', familyCount: 3, phone: '0945678901', address: 'طرابلس - عين زارة', income: '900', needLevel: 'بسيطه', notes: 'محدودي الدخل', addedBy: 3, addedByName: 'خالد الصديق', city: 'طرابلس', date: '2026-01-18' },
+        { id: 5, headName: 'نورية أحمد', idNumber: '5566778899', familyCount: 6, phone: '0956789012', address: 'الزاوية - المركز', income: '550', needLevel: 'شديده', notes: 'فقيرة جداً', addedBy: 2, addedByName: 'أحمد عبدالسلام', city: 'الزاوية', date: '2026-02-01' },
+        { id: 6, headName: 'مريم إبراهيم', idNumber: '6677889900', familyCount: 8, phone: '0967890123', address: 'طرابلس - تاجوراء', income: '650', needLevel: 'شديده', notes: 'كبيرة بلا معيل', addedBy: 4, addedByName: 'علي عمران', city: 'طرابلس', date: '2026-02-14' },
+        { id: 7, headName: 'سالمة المبروك', idNumber: '7788990011', familyCount: 4, phone: '0978901234', address: 'بنغازي - الصابري', income: '750', needLevel: 'متوسطه', notes: 'أرملة', addedBy: 6, addedByName: 'عبدالرحمن التومي', city: 'بنغازي', date: '2026-02-28' },
+        { id: 8, headName: 'عائشة التومي', idNumber: '8899001122', familyCount: 5, phone: '0989012345', address: 'مصراتة - المركز', income: '820', needLevel: 'متوسطه', notes: 'زوج مريض', addedBy: 5, addedByName: 'حسن المبروك', city: 'مصراتة', date: '2026-03-05' },
+        { id: 9, headName: 'رقية عبدالسلام', idNumber: '9900112233', familyCount: 3, phone: '0990123456', address: 'الخمس - الشط', income: '720', needLevel: 'شديده', notes: 'طارئة', addedBy: 1, addedByName: 'محمد سالم', city: 'الخمس', date: '2026-03-12' },
+        { id: 10, headName: 'زينب عمران', idNumber: '1011122334', familyCount: 6, phone: '0910112233', address: 'زليتن - المركز', income: '680', needLevel: 'بسيطه', notes: 'محتاجة', addedBy: 3, addedByName: 'خالد الصديق', city: 'زليتن', date: '2026-03-15' },
+        { id: 11, headName: 'أم كلثوم المبروك', idNumber: '1112131415', familyCount: 4, phone: '0922233445', address: 'طرابلس - أبو سليم', income: '590', needLevel: 'متوسطه', notes: 'مطلقة', addedBy: 2, addedByName: 'أحمد عبدالسلام', city: 'طرابلس', date: '2026-03-16' }
+    ];
+
+    // متغيرات الجلسة
+    let currentUser = null;
+    let selectedUserType = 'admin';  // للدخول
+
+    // ======================= دوال تسجيل الدخول =======================
+    window.selectUserType = function(type) {
+        selectedUserType = type;
+        document.getElementById('optAdmin').classList.remove('selected');
+        document.getElementById('optContributor').classList.remove('selected');
+        if (type === 'admin') {
+            document.getElementById('optAdmin').classList.add('selected');
+            document.getElementById('loginUsername').value = 'منير';
+            document.getElementById('loginPassword').value = 'admin123';
+        } else {
+            document.getElementById('optContributor').classList.add('selected');
+            document.getElementById('loginUsername').value = 'محمد';
+            document.getElementById('loginPassword').value = 'libya123';
+        }
+    };
+
+    window.login = function() {
+        let username = document.getElementById('loginUsername').value;
+        let password = document.getElementById('loginPassword').value;
+
+        if (selectedUserType === 'admin') {
+            let admin = admins.find(a => a.username === username && a.password === password && a.active === true);
+            if (admin) {
+                currentUser = { id: admin.id, name: admin.name, role: 'admin', adminRole: admin.role };
+                document.getElementById('loginScreen').classList.remove('active');
+                document.getElementById('adminScreen').classList.add('active');
+                document.getElementById('contributorScreen').classList.remove('active');
+                renderAdminDashboard();
+                return;
+            }
+        } else {
+            let con = contributors.find(c => c.username === username && c.password === password && c.active === true);
+            if (con) {
+                currentUser = { id: con.id, name: con.name, role: 'contributor', adminId: con.adminId };
+                document.getElementById('loginScreen').classList.remove('active');
+                document.getElementById('contributorScreen').classList.add('active');
+                document.getElementById('adminScreen').classList.remove('active');
+                renderContributorDashboard();
+                return;
+            }
+        }
+        alert('بيانات غير صحيحة أو الحساب غير نشط');
+    };
+
+    window.logout = function() {
+        currentUser = null;
+        document.getElementById('loginScreen').classList.add('active');
+        document.getElementById('adminScreen').classList.remove('active');
+        document.getElementById('contributorScreen').classList.remove('active');
+    };
+
+    // ======================= دوال العرض للمدير (كل الأقسام) =======================
+    function renderAdminDashboard() {
+        let html = `
+            <div class="card">
+                <div class="header-row">
+                    <h2>مرحباً ${currentUser.name}</h2>
+                    <span class="date-badge">${new Date().toLocaleDateString('ar-EG')}</span>
+                </div>
+
+                <!-- الإحصائيات -->
+                <div class="stats-grid">
+                    <div class="stats-row">
+                        <div class="stat-card"><i class="fas fa-users"></i><div class="info"><h3>${families.length}</h3><p>عائلة</p></div></div>
+                        <div class="stat-card"><i class="fas fa-hand-holding-heart"></i><div class="info"><h3>${contributors.length}</h3><p>مساهم</p></div></div>
+                    </div>
+                    <div class="stats-row">
+                        <div class="stat-card"><i class="fas fa-user-check"></i><div class="info"><h3>${contributors.filter(c=>c.active).length}</h3><p>نشط</p></div></div>
+                        <div class="stat-card"><i class="fas fa-user-tie"></i><div class="info"><h3>${admins.length}</h3><p>مدير</p></div></div>
+                    </div>
+                </div>
+
+                <!-- أزرار سريعة -->
+                <div class="quick-actions">
+                    <div class="quick-btn" onclick="showAdminSection('families')"><i class="fas fa-list"></i> كل العائلات</div>
+                    <div class="quick-btn" onclick="showAdminSection('addFamily')"><i class="fas fa-user-plus"></i> إضافة</div>
+                    <div class="quick-btn" onclick="showAdminSection('reports')"><i class="fas fa-chart-bar"></i> تقارير</div>
+                </div>
+            </div>
+
+            <!-- آخر العائلات -->
+            <div class="card" style="padding-top:12px">
+                <div class="section-header">
+                    <h3><i class="fas fa-clock"></i> آخر العائلات</h3>
+                    <span class="link-more" onclick="showAdminSection('families')">عرض الكل</span>
+                </div>
+                <div id="latestFamiliesList">${buildFamiliesList(families.slice(0,4))}</div>
+            </div>
+
+            <!-- إدارة سريعة (المساهمين) -->
+            <div class="card" style="padding-top:12px">
+                <div class="section-header">
+                    <h3><i class="fas fa-hand-holding-heart"></i> المساهمون النشطون</h3>
+                    <span class="link-more" onclick="showAdminSection('contributors')">إدارة</span>
+                </div>
+                <div class="compact-table">
+                    <div class="table-row header-row"><span class="col-name">الاسم</span><span class="col-city">المدينة</span><span class="col-status">الحالة</span><span class="col-action"></span></div>
+                    ${contributors.filter(c=>c.active).slice(0,3).map(c=>`
+                        <div class="table-row">
+                            <span class="col-name">${c.name}</span>
+                            <span class="col-city">${c.city}</span>
+                            <span class="col-status"><span class="status-badge active">نشط</span></span>
+                            <span class="col-action"><i class="fas fa-edit icon-btn" onclick="alert('تعديل ${c.name}')"></i></span>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+
+            <!-- التنقل السفلي -->
+            <div class="bottom-nav">
+                <div class="nav-btn active" onclick="renderAdminDashboard()"><i class="fas fa-home"></i> الرئيسية</div>
+                <div class="nav-btn" onclick="showAdminSection('contributors')"><i class="fas fa-hand-holding-heart"></i> المساهمون</div>
+                <div class="nav-btn" onclick="showAdminSection('families')"><i class="fas fa-users"></i> العائلات</div>
+                <div class="nav-btn" onclick="logout()"><i class="fas fa-sign-out-alt"></i> خروج</div>
+            </div>
+        `;
+        document.getElementById('adminScreen').innerHTML = html;
+    }
+
+    function buildFamiliesList(arr) {
+        return arr.map(f => {
+            let badgeClass = f.needLevel === 'شديده' ? 'shadeed' : (f.needLevel === 'متوسطه' ? 'mutawassit' : 'baseet');
+            return `<div class="family-item">
+                <div class="family-info"><h4>${f.headName}</h4><div class="family-meta"><span>${f.city}</span> • <span>${f.familyCount} أفراد</span></div></div>
+                <span class="need-badge ${badgeClass}">${f.needLevel}</span>
+            </div>`;
+        }).join('');
+    }
+
+    // عرض جميع العائلات (للمدير)
+    function renderAllFamilies() {
+        let html = `
+            <div class="card">
+                <div class="header-row"><h2>جميع العائلات</h2><span class="date-badge">${families.length} عائلة</span></div>
+                <div class="privacy-chip"><i class="fas fa-eye"></i> كمدير ترى جميع العائلات</div>
+                ${families.map(f => {
+                    let badgeClass = f.needLevel === 'شديده' ? 'shadeed' : (f.needLevel === 'متوسطه' ? 'mutawassit' : 'baseet');
+                    return `<div class="family-item">
+                        <div class="family-info"><h4>${f.headName}</h4><div class="family-meta"><span>${f.city}</span> • <span>${f.familyCount} أفراد</span> • <span>${f.phone}</span></div></div>
+                        <span class="need-badge ${badgeClass}">${f.needLevel}</span>
+                    </div>`;
+                }).join('')}
+            </div>
+            <div class="bottom-nav">
+                <div class="nav-btn" onclick="renderAdminDashboard()"><i class="fas fa-home"></i> الرئيسية</div>
+                <div class="nav-btn" onclick="showAdminSection('contributors')"><i class="fas fa-hand-holding-heart"></i> المساهمون</div>
+                <div class="nav-btn active" onclick="showAdminSection('families')"><i class="fas fa-users"></i> العائلات</div>
+                <div class="nav-btn" onclick="logout()"><i class="fas fa-sign-out-alt"></i> خروج</div>
+            </div>
+        `;
+        document.getElementById('adminScreen').innerHTML = html;
+    }
+
+    // عرض المساهمين
+    function renderContributorsList() {
+        let html = `
+            <div class="card">
+                <div class="header-row"><h2>المساهمون</h2><button class="btn-primary" style="padding:10px 20px; font-size:14px;" onclick="showAddContributorModal()">+ إضافة</button></div>
+                <div class="compact-table">
+                    <div class="table-row header-row"><span class="col-name">الاسم</span><span class="col-city">المدينة</span><span class="col-status">الحالة</span><span class="col-action"></span></div>
+                    ${contributors.map(c => `
+                        <div class="table-row">
+                            <span class="col-name">${c.name}</span>
+                            <span class="col-city">${c.city}</span>
+                            <span class="col-status"><span class="status-badge ${c.active ? 'active' : 'inactive'}">${c.active ? 'نشط' : 'غير نشط'}</span></span>
+                            <span class="col-action">
+                                <i class="fas fa-edit icon-btn" onclick="editContributor(${c.id})"></i>
+                                <i class="fas fa-${c.active ? 'ban' : 'check-circle'} icon-btn" onclick="toggleContributorStatus(${c.id})"></i>
+                            </span>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+            <div class="bottom-nav">${bottomNav('contributors')}</div>
+        `;
+        document.getElementById('adminScreen').innerHTML = html;
+    }
+
+    function bottomNav(active) {
+        return `<div class="bottom-nav">
+            <div class="nav-btn ${active==='home'?'active':''}" onclick="renderAdminDashboard()"><i class="fas fa-home"></i> الرئيسية</div>
+            <div class="nav-btn ${active==='contributors'?'active':''}" onclick="renderContributorsList()"><i class="fas fa-hand-holding-heart"></i> المساهمون</div>
+            <div class="nav-btn ${active==='families'?'active':''}" onclick="renderAllFamilies()"><i class="fas fa-users"></i> العائلات</div>
+            <div class="nav-btn" onclick="logout()"><i class="fas fa-sign-out-alt"></i> خروج</div>
+        </div>`;
+    }
+
+    // تقارير
+    function renderReports() {
+        let shadeed = families.filter(f=>f.needLevel==='شديده').length;
+        let mutawassit = families.filter(f=>f.needLevel==='متوسطه').length;
+        let baseet = families.filter(f=>f.needLevel==='بسيطه').length;
+        let cities = [...new Set(families.map(f=>f.city))].map(c=> `<div class="report-stat"><span class="num">${families.filter(f=>f.city===c).length}</span><span>${c}</span></div>`).join('');
+        html = `
+            <div class="card">
+                <div class="header-row"><h2>التقارير</h2></div>
+                <div class="report-mini"><h4>حالات الاحتياج</h4><div class="report-stats">
+                    <div class="report-stat"><span class="num">${shadeed}</span><span>شديده</span></div>
+                    <div class="report-stat"><span class="num">${mutawassit}</span><span>متوسطه</span></div>
+                    <div class="report-stat"><span class="num">${baseet}</span><span>بسيطه</span></div>
+                </div></div>
+                <div class="report-mini"><h4>التوزيع حسب المدن</h4><div class="report-stats">${cities}</div></div>
+            </div>
+            <div class="bottom-nav">${bottomNav('home')}</div>
+        `;
+        document.getElementById('adminScreen').innerHTML = html;
+    }
+
+    // إضافة عائلة (نموذج)
+    function renderAddFamily() {
+        let html = `
+            <div class="card">
+                <div class="header-row"><h2>إضافة عائلة</h2></div>
+                <div class="privacy-chip"><i class="fas fa-info-circle"></i> سيتم الحفظ باسم ${currentUser.name}</div>
+                <form onsubmit="addFamilySubmit(event)">
+                    <div class="form-group"><label>رب الأسرة</label><input type="text" id="fHead" required></div>
+                    <div class="form-group"><label>رقم الهوية</label><input type="text" id="fId" required></div>
+                    <div class="form-group"><label>عدد الأفراد</label><input type="number" id="fCount" required></div>
+                    <div class="form-group"><label>الجوال</label><input type="text" id="fPhone" required></div>
+                    <div class="form-group"><label>المدينة</label><input type="text" id="fCity" required></div>
+                    <div class="form-group"><label>العنوان</label><input type="text" id="fAddress" required></div>
+                    <div class="form-group"><label>الدخل</label><input type="text" id="fIncome" required></div>
+                    <div class="form-group"><label>الاحتياج</label><select id="fNeed"><option>شديده</option><option>متوسطه</option><option>بسيطه</option></select></div>
+                    <div class="form-group"><label>ملاحظات</label><textarea id="fNotes" rows="2"></textarea></div>
+                    <button class="btn-primary" type="submit">حفظ العائلة</button>
+                </form>
+            </div>
+            <div class="bottom-nav">${bottomNav('home')}</div>
+        `;
+        document.getElementById('adminScreen').innerHTML = html;
+    }
+
+    window.showAdminSection = function(section) {
+        if (section === 'dashboard') renderAdminDashboard();
+        else if (section === 'families') renderAllFamilies();
+        else if (section === 'contributors') renderContributorsList();
+        else if (section === 'reports') renderReports();
+        else if (section === 'addFamily') renderAddFamily();
+    };
+
+    // ========== دوال المساهم ==========
+    function renderContributorDashboard() {
+        let myFamilies = families.filter(f => f.addedBy === currentUser.id);
+        let urgent = myFamilies.filter(f => f.needLevel === 'شديده').length;
+        let html = `
+            <div class="card">
+                <div class="header-row"><h2>مرحباً ${currentUser.name}</h2><span class="date-badge">${new Date().toLocaleDateString('ar-EG')}</span></div>
+                <div class="stats-grid">
+                    <div class="stats-row">
+                        <div class="stat-card"><i class="fas fa-users"></i><div class="info"><h3>${myFamilies.length}</h3><p>عائلاتي</p></div></div>
+                        <div class="stat-card"><i class="fas fa-exclamation-triangle"></i><div class="info"><h3>${urgent}</h3><p>شديده</p></div></div>
+                    </div>
+                </div>
+                <div class="privacy-chip"><i class="fas fa-lock"></i> ترى فقط العائلات التي أضفتها</div>
+                <div class="quick-actions">
+                    <div class="quick-btn" onclick="showContributorSection('addFamily')"><i class="fas fa-user-plus"></i> إضافة عائلة</div>
+                    <div class="quick-btn" onclick="showContributorSection('myFamilies')"><i class="fas fa-list"></i> عائلاتي</div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="section-header"><h3><i class="fas fa-clock"></i> آخر عائلاتي</h3><span class="link-more" onclick="showContributorSection('myFamilies')">الكل</span></div>
+                ${buildFamiliesList(myFamilies.slice(0,3))}
+            </div>
+            <div class="bottom-nav">
+                <div class="nav-btn active" onclick="renderContributorDashboard()"><i class="fas fa-home"></i> الرئيسية</div>
+                <div class="nav-btn" onclick="showContributorSection('myFamilies')"><i class="fas fa-users"></i> عائلاتي</div>
+                <div class="nav-btn" onclick="logout()"><i class="fas fa-sign-out-alt"></i> خروج</div>
+            </div>
+        `;
+        document.getElementById('contributorScreen').innerHTML = html;
+    }
+
+    window.showContributorSection = function(section) {
+        if (section === 'dashboard') renderContributorDashboard();
+        else if (section === 'addFamily') renderContributorAddFamily();
+        else if (section === 'myFamilies') renderMyFamilies();
+    };
+
+    function renderMyFamilies() {
+        let myFamilies = families.filter(f => f.addedBy === currentUser.id);
+        let html = `
+            <div class="card">
+                <div class="header-row"><h2>عائلاتي</h2><span class="date-badge">${myFamilies.length}</span></div>
+                ${myFamilies.map(f => {
+                    let badgeClass = f.needLevel === 'شديده' ? 'shadeed' : (f.needLevel === 'متوسطه' ? 'mutawassit' : 'baseet');
+                    return `<div class="family-item">
+                        <div><h4>${f.headName}</h4><div class="family-meta">${f.city} • ${f.familyCount} أفراد • ${f.phone}</div></div>
+                        <span class="need-badge ${badgeClass}">${f.needLevel}</span>
+                    </div>`;
+                }).join('')}
+            </div>
+            <div class="bottom-nav">
+                <div class="nav-btn" onclick="renderContributorDashboard()"><i class="fas fa-home"></i> الرئيسية</div>
+                <div class="nav-btn active" onclick="showContributorSection('myFamilies')"><i class="fas fa-users"></i> عائلاتي</div>
+                <div class="nav-btn" onclick="logout()"><i class="fas fa-sign-out-alt"></i> خروج</div>
+            </div>
+        `;
+        document.getElementById('contributorScreen').innerHTML = html;
+    }
+
+    function renderContributorAddFamily() {
+        let html = `
+            <div class="card">
+                <div class="header-row"><h2>إضافة عائلة</h2></div>
+                <form onsubmit="addFamilyContributor(event)">
+                    <div class="form-group"><label>رب الأسرة</label><input type="text" id="cHead" required></div>
+                    <div class="form-group"><label>رقم الهوية</label><input type="text" id="cId" required></div>
+                    <div class="form-group"><label>عدد الأفراد</label><input type="number" id="cCount" required></div>
+                    <div class="form-group"><label>الجوال</label><input type="text" id="cPhone" required></div>
+                    <div class="form-group"><label>المدينة</label><input type="text" id="cCity" required></div>
+                    <div class="form-group"><label>العنوان</label><input type="text" id="cAddress" required></div>
+                    <div class="form-group"><label>الدخل</label><input type="text" id="cIncome" required></div>
+                    <div class="form-group"><label>الاحتياج</label><select id="cNeed"><option>شديده</option><option>متوسطه</option><option>بسيطه</option></select></div>
+                    <div class="form-group"><label>ملاحظات</label><textarea id="cNotes"></textarea></div>
+                    <button class="btn-primary">حفظ</button>
+                </form>
+            </div>
+            <div class="bottom-nav">
+                <div class="nav-btn" onclick="renderContributorDashboard()"><i class="fas fa-home"></i> الرئيسية</div>
+                <div class="nav-btn active" onclick="showContributorSection('addFamily')"><i class="fas fa-user-plus"></i> إضافة</div>
+                <div class="nav-btn" onclick="logout()"><i class="fas fa-sign-out-alt"></i> خروج</div>
+            </div>
+        `;
+        document.getElementById('contributorScreen').innerHTML = html;
+    }
+
+    // ========== دوال الحفظ والإجراءات ==========
+    window.addFamilySubmit = function(e) {
+        e.preventDefault();
+        let newFamily = {
+            id: families.length+1,
+            headName: document.getElementById('fHead').value,
+            idNumber: document.getElementById('fId').value,
+            familyCount: document.getElementById('fCount').value,
+            phone: document.getElementById('fPhone').value,
+            city: document.getElementById('fCity').value,
+            address: document.getElementById('fAddress').value,
+            income: document.getElementById('fIncome').value,
+            needLevel: document.getElementById('fNeed').value,
+            notes: document.getElementById('fNotes').value,
+            addedBy: currentUser.id,
+            addedByName: currentUser.name + (currentUser.role==='admin'?' (مدير)':''),
+            date: new Date().toISOString().split('T')[0]
+        };
+        families.push(newFamily);
+        alert('تمت الإضافة بنجاح');
+        renderAllFamilies();
+    };
+
+    window.addFamilyContributor = function(e) {
+        e.preventDefault();
+        let newFamily = {
+            id: families.length+1,
+            headName: document.getElementById('cHead').value,
+            idNumber: document.getElementById('cId').value,
+            familyCount: document.getElementById('cCount').value,
+            phone: document.getElementById('cPhone').value,
+            city: document.getElementById('cCity').value,
+            address: document.getElementById('cAddress').value,
+            income: document.getElementById('cIncome').value,
+            needLevel: document.getElementById('cNeed').value,
+            notes: document.getElementById('cNotes').value,
+            addedBy: currentUser.id,
+            addedByName: currentUser.name,
+            date: new Date().toISOString().split('T')[0]
+        };
+        families.push(newFamily);
+        alert('تمت الإضافة');
+        renderContributorDashboard();
+    };
+
+    // عمليات بسيطة للمساهمين
+    window.editContributor = (id) => alert('تعديل المساهم رقم ' + id);
+    window.toggleContributorStatus = (id) => {
+        let c = contributors.find(x=>x.id===id);
+        if(c) c.active = !c.active;
+        renderContributorsList();
+    };
+    window.showAddContributorModal = () => alert('نافذة إضافة مساهم (يمكن تفعيلها)');
+
+    // تهيئة أولية
+    window.onload = function() {
+        selectUserType('admin');
+    };
+</script>
+</body>
+</html>
